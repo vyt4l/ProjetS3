@@ -1,5 +1,6 @@
 Classes a faire :
 	Grille
+	ElementGrille (surclasse de tout ce qui se trouve dans la grille)
 	CaseGrille : (surclasse)
 		Mur
 		Sol
