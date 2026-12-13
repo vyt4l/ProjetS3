@@ -1,0 +1,9 @@
+{
+  "nom": "Piège énergie insoluble",
+  "energieMax": 3,
+  "grille": [
+    "#########",
+    "#R.P.D.C#",
+    "#########"
+  ]
+}

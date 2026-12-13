@@ -1,0 +1,9 @@
+{
+  "nom": "Colis inaccessible",
+  "energieMax": 8,
+  "grille": [
+    "#######",
+    "#R#P.D#",
+    "#######"
+  ]
+}

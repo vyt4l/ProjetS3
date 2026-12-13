@@ -1,0 +1,9 @@
+{
+  "nom": "Recharge",
+  "energieMax": 3,
+  "grille": [
+    "#######",
+    "#R.CPD#",
+    "#######"
+  ]
+}

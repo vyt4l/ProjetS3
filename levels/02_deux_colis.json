@@ -1,0 +1,9 @@
+{
+  "nom": "Deux colis",
+  "energieMax": 12,
+  "grille": [
+    "########",
+    "#RPP.D.#",
+    "########"
+  ]
+}

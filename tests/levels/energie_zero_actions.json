@@ -1,0 +1,11 @@
+{
+  "nom": "Actions à énergie zéro",
+  "energieMax": 3,
+  "grille": [
+    "######",
+    "#R..D#",
+    "#.CP.#",
+    "#.KX.#",
+    "######"
+  ]
+}

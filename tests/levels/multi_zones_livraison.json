@@ -1,0 +1,9 @@
+{
+  "nom": "Zones de livraison multiples",
+  "energieMax": 20,
+  "grille": [
+    "##########",
+    "#RPD..P.D#",
+    "##########"
+  ]
+}

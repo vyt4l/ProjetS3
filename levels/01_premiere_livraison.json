@@ -1,0 +1,9 @@
+{
+  "nom": "Première livraison",
+  "energieMax": 6,
+  "grille": [
+    "######",
+    "#RPD.#",
+    "######"
+  ]
+}
