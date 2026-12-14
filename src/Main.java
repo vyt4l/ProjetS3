@@ -1,117 +1,69 @@
 import controleur.ControleurConsole;
+import io.ActionsJson;
 import io.ChargeurNiveau;
-import io.ConstructeurJeu;
 import io.FormateurJson;
-import io.LecteurActions;
-import io.NiveauData;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import modele.Action;
 import modele.Jeu;
 import solveur.ResultatResolution;
 import solveur.Solveur;
 import vue.VueConsole;
 
-/**
- * Point d'entrée en ligne de commande du jeu Robot de livraison.
- */
-public final class Main {
+public class Main {
 
-    private enum ModeExecution {
-        INTERACTIF,
-        TEST,
-        RESOLUTION
-    }
-
-    private Main() {
-    }
-
-    /**
-     * Analyse les arguments de la ligne de commande et exécute le mode demandé.
-     *
-     * @param args arguments de la ligne de commande
-     */
     public static void main(String[] args) {
-        Optional<ModeExecution> modeOptionnel = determinerMode(args);
-        if (modeOptionnel.isEmpty()) {
-            afficherUtilisation();
+        if (!argumentsValides(args)) {
+            System.err.println("Utilisation : java -jar robot.jar <niveau.json> [--test|--solve]");
             System.exit(2);
-            return;
         }
         try {
-            Path fichierNiveau = Path.of(args[0]);
-            NiveauData donnees = ChargeurNiveau.charger(fichierNiveau);
-            Jeu jeu = ConstructeurJeu.construire(donnees);
-            switch (modeOptionnel.get()) {
-                case INTERACTIF -> executerModeInteractif(jeu);
-                case TEST -> executerModeTest(jeu);
-                case RESOLUTION -> executerModeResolution(jeu);
+            Jeu jeu = ChargeurNiveau.chargerJeu(Path.of(args[0]));
+            if (args.length == 1) {
+                var lecteur = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+                new ControleurConsole(jeu, new VueConsole(), new Solveur(), lecteur).lancer();
+            } else if ("--test".equals(args[1])) {
+                executerTest(jeu);
+            } else {
+                executerResolution(jeu);
             }
-        } catch (IOException | IllegalArgumentException erreur) {
-            String message = erreur.getMessage();
-            String texte = (message != null && !message.isBlank()) ? message : "échec d'exécution.";
-            System.err.println("Erreur : " + texte);
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println("Erreur : " + e.getMessage());
             System.exit(1);
         }
     }
 
-    private static Optional<ModeExecution> determinerMode(String[] arguments) {
+    private static boolean argumentsValides(String[] arguments) {
         if (arguments == null || arguments.length == 0 || arguments.length > 2) {
-            return Optional.empty();
+            return false;
         }
-        if (estOptionCommande(arguments[0])) {
-            return Optional.empty();
+        String premier = arguments[0];
+        if (premier.equals("--test") || premier.equals("--solve")
+                || premier.equals("--help") || premier.equals("-h")) {
+            return false;
         }
-        if (arguments.length == 1) {
-            return Optional.of(ModeExecution.INTERACTIF);
-        }
-        if ("--test".equals(arguments[1])) {
-            return Optional.of(ModeExecution.TEST);
-        }
-        if ("--solve".equals(arguments[1])) {
-            return Optional.of(ModeExecution.RESOLUTION);
-        }
-        return Optional.empty();
+        return arguments.length == 1
+                || arguments[1].equals("--test")
+                || arguments[1].equals("--solve");
     }
 
-    private static boolean estOptionCommande(String argument) {
-        return "--test".equals(argument)
-                || "--solve".equals(argument)
-                || "--help".equals(argument)
-                || "-h".equals(argument);
-    }
-
-    private static void executerModeInteractif(Jeu jeu) {
-        BufferedReader lecteur = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-        ControleurConsole controleur = new ControleurConsole(jeu, new VueConsole(), new Solveur(), lecteur);
-        controleur.lancer();
-    }
-
-    private static void executerModeTest(Jeu jeu) throws IOException {
-        List<Action> actions = LecteurActions.lireDepuisFlux(System.in);
+    private static void executerTest(Jeu jeu) throws IOException {
+        List<Action> actions = ActionsJson.lireDepuisFlux(System.in);
         for (Action action : actions) {
             jeu.executer(action);
         }
         System.out.println(FormateurJson.formaterEtat(jeu));
     }
 
-    private static void executerModeResolution(Jeu jeu) {
+    private static void executerResolution(Jeu jeu) {
         ResultatResolution resultat = new Solveur().resoudre(jeu);
         System.out.println(FormateurJson.formaterResolution(
                 resultat.statut().valeurJson(),
                 resultat.actions(),
                 resultat.etatsExplores()));
-    }
-
-    private static void afficherUtilisation() {
-        System.err.println("Utilisation :");
-        System.err.println("  java -jar robot.jar <fichier_niveau>");
-        System.err.println("  java -jar robot.jar <fichier_niveau> --test");
-        System.err.println("  java -jar robot.jar <fichier_niveau> --solve");
     }
 }

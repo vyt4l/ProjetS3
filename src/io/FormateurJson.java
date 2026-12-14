@@ -1,16 +1,15 @@
 package io;
 
 import com.google.gson.Gson;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import modele.Action;
 import modele.Jeu;
 import modele.Position;
 
-/**
- * Sérialisation JSON des sorties conformes au contrat pour les modes {@code --test} et
- * {@code --solve}.
- */
+/** Formatage JSON des sorties des modes --test et --solve. */
 public final class FormateurJson {
 
     private static final Gson GSON = new Gson();
@@ -18,67 +17,54 @@ public final class FormateurJson {
     private FormateurJson() {
     }
 
-    /**
-     * Sérialise l'état complet d'une partie en un objet JSON conforme au mode {@code --test}.
-     *
-     * @param jeu partie dont l'état doit être formaté
-     * @return chaîne JSON représentant l'état complet du jeu
-     * @throws IllegalArgumentException si la partie est nulle
-     */
     public static String formaterEtat(Jeu jeu) {
-        if (jeu == null) {
-            throw new IllegalArgumentException("La partie ne doit pas être nulle.");
-        }
-        EtatJeuJson etat = new EtatJeuJson(
-                convertirPosition(jeu.positionRobot()),
+        EtatJson etat = new EtatJson(
+                versListe(jeu.positionRobot()),
                 jeu.energieRobot(),
                 jeu.robotPorteColis(),
-                convertirPositionsTriees(jeu.positionsColisAuSol()),
+                versListePositions(jeu.positionsColisAuSol()),
                 jeu.colisLivres(),
                 jeu.clesRobot(),
-                convertirPositionsTriees(jeu.positionsClesAuSol()),
-                convertirPositionsTriees(jeu.positionsPortesOuvertes()),
+                versListePositions(jeu.positionsClesAuSol()),
+                versListePositions(jeu.positionsPortesOuvertes()),
                 jeu.estGagne());
         return GSON.toJson(etat);
     }
 
-    /**
-     * Sérialise le résultat d'une recherche en un objet JSON conforme au mode {@code --solve}.
-     *
-     * @param statut        statut de la résolution (non vide)
-     * @param actions       liste des actions de la solution (peut être vide)
-     * @param etatsExplores nombre d'états distincts explorés (au moins 1)
-     * @return chaîne JSON représentant le résultat de résolution
-     * @throws IllegalArgumentException si un paramètre est invalide
-     */
-    public static String formaterResolution(
-            String statut, List<Action> actions, int etatsExplores) {
-        if (statut == null || statut.isBlank()) {
-            throw new IllegalArgumentException("Le statut de résolution ne doit pas être vide.");
+    public static String formaterResolution(String statut, List<Action> actions, int etatsExplores) {
+        List<String> noms = new ArrayList<>();
+        for (Action action : actions) {
+            noms.add(ActionsJson.versNom(action));
         }
-        if (actions == null) {
-            throw new IllegalArgumentException("La liste des actions ne doit pas être nulle.");
-        }
-        if (etatsExplores < 1) {
-            throw new IllegalArgumentException(
-                    "Le nombre d'états explorés doit être au moins égal à 1.");
-        }
-        List<String> nomsActions = actions.stream()
-                .map(ConvertisseurAction::versNom)
-                .toList();
-        ResultatResolutionJson resultat = new ResultatResolutionJson(
-                statut, nomsActions, etatsExplores);
-        return GSON.toJson(resultat);
+        return GSON.toJson(new ResolutionJson(statut, noms, etatsExplores));
     }
 
-    private static List<Integer> convertirPosition(Position position) {
-        return List.of(position.ligne(), position.colonne());
+    private static List<Integer> versListe(Position pos) {
+        return List.of(pos.ligne(), pos.colonne());
     }
 
-    private static List<List<Integer>> convertirPositionsTriees(Set<Position> positions) {
-        return positions.stream()
-                .sorted(Position::compareTo)
-                .map(FormateurJson::convertirPosition)
-                .toList();
+    private static List<List<Integer>> versListePositions(Set<Position> positions) {
+        List<Position> triees = new ArrayList<>(positions);
+        Collections.sort(triees);
+        List<List<Integer>> resultat = new ArrayList<>();
+        for (Position pos : triees) {
+            resultat.add(versListe(pos));
+        }
+        return resultat;
+    }
+
+    private record EtatJson(
+            List<Integer> position,
+            int energie,
+            boolean colisPorte,
+            List<List<Integer>> colisAuSol,
+            int colisLivres,
+            int cles,
+            List<List<Integer>> clesAuSol,
+            List<List<Integer>> portesOuvertes,
+            boolean gagne) {
+    }
+
+    private record ResolutionJson(String statut, List<String> actions, int etatsExplores) {
     }
 }

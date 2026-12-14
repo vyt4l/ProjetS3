@@ -1,15 +1,9 @@
 package modele;
 
-/**
- * Représente un colis identifié de manière unique par un entier positif ou nul.
- *
- * @param identifiant identifiant positif ou nul du colis
- */
-public record Colis(int identifiant) {
-
+public record Colis(int id) {
     public Colis {
-        if (identifiant < 0) {
-            throw new IllegalArgumentException("L'identifiant du colis doit être positif ou nul.");
+        if (id < 0) {
+            throw new IllegalArgumentException("Identifiant de colis invalide.");
         }
     }
 }

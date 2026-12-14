@@ -1,11 +1,7 @@
 package modele;
 
-import java.util.Objects;
 import java.util.Set;
 
-/**
- * Encapsule l'état complet d'une partie et applique l'ensemble des règles du jeu.
- */
 public final class Jeu {
 
     private final String nomNiveau;
@@ -14,29 +10,19 @@ public final class Jeu {
     private final int nombreInitialColis;
     private int colisLivres;
 
-    /**
-     * Crée une nouvelle partie à partir d'un nom de niveau, d'une grille et d'un robot.
-     *
-     * @param nomNiveau nom non vide du niveau
-     * @param grille    grille initiale du niveau (copiée indépendamment)
-     * @param robot     robot initial du niveau (copié indépendamment)
-     */
     public Jeu(String nomNiveau, Grille grille, Robot robot) {
         if (nomNiveau == null || nomNiveau.isBlank()) {
-            throw new IllegalArgumentException("Le nom du niveau ne doit pas être vide.");
+            throw new IllegalArgumentException("Nom de niveau vide.");
         }
-        Objects.requireNonNull(grille, "La grille ne doit pas être nulle.");
-        Objects.requireNonNull(robot, "Le robot ne doit pas être nul.");
+        if (grille == null || robot == null) {
+            throw new IllegalArgumentException("Grille ou robot nul.");
+        }
         if (!grille.estDansLimites(robot.position())) {
-            throw new IllegalArgumentException("La position du robot est hors des limites de la grille.");
+            throw new IllegalArgumentException("Robot hors limites.");
         }
         int totalColis = grille.positionsColisAuSol().size() + (robot.porteColis() ? 1 : 0);
-        if (totalColis < 1) {
-            throw new IllegalArgumentException("Le niveau doit contenir au moins un colis.");
-        }
-        if (!grille.aZoneLivraison()) {
-            throw new IllegalArgumentException(
-                    "Le niveau doit contenir au moins une zone de livraison.");
+        if (totalColis < 1 || !grille.aZoneLivraison()) {
+            throw new IllegalArgumentException("Il faut au moins un colis et une zone de livraison.");
         }
         this.nomNiveau = nomNiveau;
         this.grille = grille.copieIndependante();
@@ -45,12 +31,7 @@ public final class Jeu {
         this.colisLivres = 0;
     }
 
-    private Jeu(
-            String nomNiveau,
-            Grille grille,
-            Robot robot,
-            int nombreInitialColis,
-            int colisLivres) {
+    private Jeu(String nomNiveau, Grille grille, Robot robot, int nombreInitialColis, int colisLivres) {
         this.nomNiveau = nomNiveau;
         this.grille = grille.copieIndependante();
         this.robot = robot.copieIndependante();
@@ -58,62 +39,53 @@ public final class Jeu {
         this.colisLivres = colisLivres;
     }
 
-    /**
-     * Exécute une action selon les règles du jeu.
-     * Une action impossible laisse l'état intact et retourne {@code false}.
-     *
-     * @param action action à exécuter
-     * @return {@code true} si l'action a réussi et modifié l'état, {@code false} sinon
-     */
     public boolean executer(Action action) {
-        Objects.requireNonNull(action, "L'action ne doit pas être nulle.");
+        if (action == null) {
+            throw new IllegalArgumentException("Action nulle.");
+        }
         return switch (action) {
-            case Deplacer(var direction) -> executerDeplacement(direction);
-            case Ramasser ramasser -> executerRamassage();
-            case Deposer deposer -> executerDepot();
-            case Ouvrir(var direction) -> executerOuverture(direction);
+            case Deplacer(var dir) -> deplacer(dir);
+            case Ramasser r -> ramasser();
+            case Deposer d -> deposer();
+            case Ouvrir(var dir) -> ouvrir(dir);
         };
     }
 
-    private boolean executerDeplacement(Direction direction) {
+    private boolean deplacer(Direction dir) {
         if (robot.energie() <= 0) {
             return false;
         }
-        Position destination = robot.position().voisine(direction);
-        if (!grille.estDansLimites(destination)) {
+        Position ciblePos = robot.position().voisine(dir);
+        if (!grille.estDansLimites(ciblePos)) {
             return false;
         }
-        CaseTerrain cible = grille.caseA(destination);
+        CaseTerrain cible = grille.caseA(ciblePos);
         if (!cible.estFranchissable()) {
             return false;
         }
-        robot.deplacerVers(destination);
+        robot.deplacerVers(ciblePos);
         robot.consommerEnergie();
         cible.apresEntree(robot);
         return true;
     }
 
-    private boolean executerRamassage() {
-        Position position = robot.position();
-        boolean aRamasse = false;
-        if (!robot.porteColis() && grille.aColis(position)) {
-            Colis colis = grille.retirerColis(position);
-            robot.prendre(colis);
-            aRamasse = true;
+    private boolean ramasser() {
+        Position pos = robot.position();
+        boolean pris = false;
+        if (!robot.porteColis() && grille.aColis(pos)) {
+            robot.prendre(grille.retirerColis(pos));
+            pris = true;
         }
-        if (grille.aCle(position)) {
-            grille.retirerCle(position);
+        if (grille.aCle(pos)) {
+            grille.retirerCle(pos);
             robot.ajouterCle();
-            aRamasse = true;
+            pris = true;
         }
-        return aRamasse;
+        return pris;
     }
 
-    private boolean executerDepot() {
-        if (!robot.porteColis()) {
-            return false;
-        }
-        if (!grille.caseA(robot.position()).estZoneLivraison()) {
+    private boolean deposer() {
+        if (!robot.porteColis() || !grille.caseA(robot.position()).estZoneLivraison()) {
             return false;
         }
         robot.deposer();
@@ -121,15 +93,12 @@ public final class Jeu {
         return true;
     }
 
-    private boolean executerOuverture(Direction direction) {
+    private boolean ouvrir(Direction dir) {
         if (robot.cles() <= 0) {
             return false;
         }
-        Position destination = robot.position().voisine(direction);
-        if (!grille.estDansLimites(destination)) {
-            return false;
-        }
-        if (!grille.ouvrirCase(destination)) {
+        Position ciblePos = robot.position().voisine(dir);
+        if (!grille.estDansLimites(ciblePos) || !grille.ouvrirCase(ciblePos)) {
             return false;
         }
         robot.consommerCle();
@@ -152,14 +121,8 @@ public final class Jeu {
         return grille.largeur();
     }
 
-    /**
-     * Retourne une vue indépendante de la case située à la position demandée.
-     *
-     * @param position position dans les limites de la grille
-     * @return copie indépendante de la case de terrain
-     */
-    public CaseTerrain caseA(Position position) {
-        return grille.caseA(position);
+    public CaseTerrain caseA(Position pos) {
+        return grille.caseA(pos);
     }
 
     public Position positionRobot() {
@@ -202,19 +165,14 @@ public final class Jeu {
         return grille.positionsPortesOuvertes();
     }
 
-    public boolean aColisAuSol(Position position) {
-        return grille.aColis(position);
+    public boolean aColisAuSol(Position pos) {
+        return grille.aColis(pos);
     }
 
-    public boolean aCleAuSol(Position position) {
-        return grille.aCle(position);
+    public boolean aCleAuSol(Position pos) {
+        return grille.aCle(pos);
     }
 
-    /**
-     * Retourne une copie indépendante de toute la partie.
-     *
-     * @return nouvelle instance indépendante de {@code Jeu}
-     */
     public Jeu copieIndependante() {
         return new Jeu(nomNiveau, grille, robot, nombreInitialColis, colisLivres);
     }

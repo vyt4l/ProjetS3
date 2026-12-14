@@ -1,37 +1,24 @@
 package modele;
 
-/**
- * Représente les quatre directions cardinales de déplacement sur la grille.
- */
 public enum Direction {
     HAUT(-1, 0),
     BAS(1, 0),
     GAUCHE(0, -1),
     DROITE(0, 1);
 
-    private final int deltaLigne;
-    private final int deltaColonne;
+    private final int dLigne;
+    private final int dColonne;
 
-    Direction(int deltaLigne, int deltaColonne) {
-        this.deltaLigne = deltaLigne;
-        this.deltaColonne = deltaColonne;
+    Direction(int dLigne, int dColonne) {
+        this.dLigne = dLigne;
+        this.dColonne = dColonne;
     }
 
-    /**
-     * Retourne le déplacement vertical associé à cette direction.
-     *
-     * @return variation de ligne (-1, 0 ou 1)
-     */
-    public int deltaLigne() {
-        return deltaLigne;
+    public int dLigne() {
+        return dLigne;
     }
 
-    /**
-     * Retourne le déplacement horizontal associé à cette direction.
-     *
-     * @return variation de colonne (-1, 0 ou 1)
-     */
-    public int deltaColonne() {
-        return deltaColonne;
+    public int dColonne() {
+        return dColonne;
     }
 }
