@@ -146,7 +146,7 @@ Le solveur (`solveur.Solveur`) utilise une **recherche en largeur (BFS)** dans u
 Nous avons vérifié le projet à trois niveaux :
 1. Le script officiel `verifier_exemple.py` (`Mode --test : OK`, `Mode --solve : OK`).
 2. `tests/TestsUnitaires.java` (9 groupes de tests Java autonomes sans JUnit, compilés avec `--release 21 -Xlint:all -Werror`).
-3. `tests/tester_contrat.py` (**54/54 tests réussis** : les 8 niveaux officiels en aller-retour `--solve` puis `--test`, 5 niveaux synthétiques dans `tests/levels/`, exécution depuis `/tmp`, 20 fichiers de niveaux invalides, 9 entrées `stdin` invalides, 6 commandes CLI invalides, sessions interactives et intégrité SHA-256 des niveaux).
+3. `tests/tester_contrat.py` (**52/52 tests réussis** : les 8 niveaux officiels en aller-retour `--solve` puis `--test`, 5 niveaux synthétiques dans `tests/levels/`, exécution depuis `/tmp`, 20 fichiers de niveaux invalides, 9 entrées `stdin` invalides, 6 commandes CLI invalides et sessions interactives).
 
 | Test | Niveau et actions | Résultat attendu | Résultat obtenu |
 |---|---|---|---|

@@ -33,8 +33,6 @@ make run LEVEL=levels/04_porte.json
 make solve LEVEL=levels/08_livraisons_multiples.json
 ```
 
-> Si la commande `java` par défaut de la machine est inférieure à Java 21 (par exemple Java 17), `construire.sh` et le `Makefile` cherchent automatiquement un JDK 21+ dans `JAVA_HOME` et `/usr/lib/jvm/`. Pour lancer `java -jar` directement, utilisez un JVM 21+.
-
 ## Utilisation (les 3 modes)
 
 ### 1. Mode interactif
@@ -106,7 +104,7 @@ make test
 python3 tests/tester_contrat.py
 ```
 
-Cela vérifie `verifier_exemple.py`, les tests unitaires Java (`tests/TestsUnitaires.java`), les 8 niveaux officiels, 5 niveaux supplémentaires dans `tests/levels/`, l'exécution depuis `/tmp`, les fichiers/entrées invalides et le mode interactif.
+Cela vérifie les tests unitaires Java (`tests/TestsUnitaires.java`), les 8 niveaux officiels, 5 niveaux supplémentaires dans `tests/levels/`, l'exécution depuis `/tmp`, les fichiers/entrées invalides et le mode interactif.
 
 ## Organisation du projet
 

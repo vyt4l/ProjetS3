@@ -2,16 +2,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Utilise un JDK 21+ si le javac par defaut est trop ancien
-if ! javac --release 21 -version >/dev/null 2>&1; then
-    for dir in "${JAVA_HOME:-}/bin" /usr/lib/jvm/java-21*/bin /usr/lib/jvm/java-*/bin; do
-        if [[ -x "$dir/javac" ]] && "$dir/javac" --release 21 -version >/dev/null 2>&1; then
-            export PATH="$dir:$PATH"
-            break
-        fi
-    done
-fi
-
 if [[ ! -f lib/gson.jar ]]; then
     echo "Erreur : placez Gson dans lib/gson.jar." >&2
     exit 1

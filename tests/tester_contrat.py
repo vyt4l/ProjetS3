@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """Suite de tests de contrat et de non-regression pour robot.jar."""
 
-import hashlib
 import json
-import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,7 +12,6 @@ JAR = ROOT / "robot.jar"
 GSON = ROOT / "lib" / "gson.jar"
 LEVELS_DIR = ROOT / "levels"
 CUSTOM_LEVELS_DIR = ROOT / "tests" / "levels"
-REF_ROOT = Path("/mnt/games/revision/fac_cmtm/eprel-cours/Programmation Java 3/ressources")
 
 OFFICIELS = [
     ("01_premiere_livraison.json", "solution", 4, 1),
@@ -40,30 +36,6 @@ total = 0
 echecs = []
 
 
-def detecter_jdk():
-    candidats = []
-    if os.environ.get("JAVA_HOME"):
-        candidats.append(Path(os.environ["JAVA_HOME"]) / "bin")
-    javac_path = shutil.which("javac")
-    if javac_path:
-        candidats.append(Path(javac_path).resolve().parent)
-    for motif in sorted(Path("/usr/lib/jvm").glob("java-21*/bin")) + sorted(Path("/usr/lib/jvm").glob("java-*/bin")):
-        candidats.append(motif)
-    for d in candidats:
-        jc, jv = d / "javac", d / "java"
-        if jc.is_file() and jv.is_file():
-            r = subprocess.run([str(jc), "--release", "21", "-version"], capture_output=True)
-            if r.returncode == 0:
-                return d
-    sys.exit("Erreur : aucun JDK >= 21 trouve.")
-
-
-JDK_BIN = detecter_jdk()
-JAVA = str(JDK_BIN / "java")
-JAVAC = str(JDK_BIN / "javac")
-ENV_JDK = dict(os.environ, PATH=f"{JDK_BIN}:{os.environ.get('PATH', '')}")
-
-
 def check(nom, fn):
     global total
     total += 1
@@ -77,7 +49,7 @@ def check(nom, fn):
 
 def lancer_jar(args, stdin_text=None, cwd=None):
     return subprocess.run(
-        [JAVA, "-jar", str(JAR)] + args,
+        ["java", "-jar", str(JAR)] + args,
         input=stdin_text,
         text=True,
         capture_output=True,
@@ -130,12 +102,12 @@ def tester_unitaires():
     with tempfile.TemporaryDirectory(prefix="tests_robot_") as tmp:
         sources = sorted(str(p) for p in (ROOT / "src").rglob("*.java"))
         r1 = subprocess.run(
-            [JAVAC, "--release", "21", "-encoding", "UTF-8", "-Xlint:all", "-Werror",
+            ["javac", "--release", "21", "-encoding", "UTF-8", "-Xlint:all", "-Werror",
              "-cp", str(GSON), "-d", tmp] + sources + [str(ROOT / "tests" / "TestsUnitaires.java")],
             capture_output=True, text=True,
         )
         assert r1.returncode == 0, f"Compilation echouee:\n{r1.stderr}"
-        r2 = subprocess.run([JAVA, "-cp", f"{tmp}:{GSON}", "TestsUnitaires"], capture_output=True, text=True)
+        r2 = subprocess.run(["java", "-cp", f"{tmp}:{GSON}", "TestsUnitaires"], capture_output=True, text=True)
         assert r2.returncode == 0, f"TestsUnitaires echoue:\n{r2.stdout}\n{r2.stderr}"
         for ligne in r2.stdout.strip().splitlines():
             print(f"    {ligne}")
@@ -149,20 +121,10 @@ def verifier_erreur(args, stdin_text=None):
 
 
 def main():
-    print(f"JDK detecte : {JAVA}")
-
-    print("\n=== 1. Script officiel verifier_exemple.py ===")
-    verifier_py = REF_ROOT / "verifier_exemple.py"
-    if verifier_py.is_file():
-        def run_verif():
-            r = subprocess.run([sys.executable, str(verifier_py), str(JAR)], capture_output=True, text=True, env=ENV_JDK)
-            assert r.returncode == 0 and "Mode --test : OK" in r.stdout and "Mode --solve : OK" in r.stdout, r.stdout + r.stderr
-        check("verifier_exemple.py", run_verif)
-
-    print("\n=== 2. Compilation stricte et TestsUnitaires.java ===")
+    print("=== 1. Compilation stricte et TestsUnitaires.java ===")
     check("javac --release 21 -Xlint:all -Werror + TestsUnitaires", tester_unitaires)
 
-    print("\n=== 3. Les 8 niveaux officiels (--solve + --test) ===")
+    print("\n=== 2. Les 8 niveaux officiels (--solve + --test) ===")
     resume = []
     for fichier, statut, longueur, nb_colis in OFFICIELS:
         check(f"Officiel {fichier}", lambda f=fichier, s=statut, l=longueur, n=nb_colis: verifier_niveau(LEVELS_DIR, f, s, l, n, resume))
@@ -171,7 +133,7 @@ def main():
     for f, s, a, e, en in resume:
         print(f"  {f:<30} | {s:<15} | {a:>7} | {e:>5} | {en:>7}")
 
-    print("\n=== 4. Niveaux synthetiques et execution depuis /tmp ===")
+    print("\n=== 3. Niveaux synthetiques et execution depuis /tmp ===")
     for fichier, statut, longueur, nb_colis in CUSTOMS:
         check(f"Custom {fichier}", lambda f=fichier, s=statut, l=longueur, n=nb_colis: verifier_niveau(CUSTOM_LEVELS_DIR, f, s, l, n))
 
@@ -197,7 +159,7 @@ def main():
         assert e2["gagne"] is True and e2["position"] == [1, 4] and e2["energie"] == 3
     check("Mode --test : liste vide, actions impossibles, actions apres victoire", test_cas_limites)
 
-    print("\n=== 5. Niveaux invalides, stdin invalides et CLI invalides ===")
+    print("\n=== 4. Niveaux invalides, stdin invalides et CLI invalides ===")
     check("Fichier niveau inexistant", lambda: verifier_erreur([str(ROOT / "inexistant.json"), "--solve"]))
     cas_niveaux_invalides = [
         ("vide", ""),
@@ -250,7 +212,7 @@ def main():
     ]:
         check(f"CLI invalide ({label})", lambda a=args: verifier_erreur(a))
 
-    print("\n=== 6. Mode interactif et integrite des niveaux officiels ===")
+    print("\n=== 5. Mode interactif ===")
     def test_interactif():
         r = lancer_jar([niv1], "inconnu\nz\naide\nd\nr\nd\np\nrecommencer\nresoudre\nrejouer\nrejouer pas\nx\nquitter\n")
         assert r.returncode == 0 and r.stderr == "", r.stderr
@@ -260,14 +222,6 @@ def main():
         r_ins = lancer_jar([str(LEVELS_DIR / "07_inaccessible.json")], "resoudre\nrejouer\nquitter\n")
         assert r_ins.returncode == 0 and "Aucune solution" in r_ins.stdout
     check("Sessions interactives (jeu manuel, erreurs, solveur, rejeu, EOF)", test_interactif)
-
-    if (REF_ROOT / "levels").is_dir():
-        def test_sha():
-            for fichier, *_ in OFFICIELS:
-                h1 = hashlib.sha256((LEVELS_DIR / fichier).read_bytes()).hexdigest()
-                h2 = hashlib.sha256((REF_ROOT / "levels" / fichier).read_bytes()).hexdigest()
-                assert h1 == h2, f"{fichier} modifie"
-        check("Integrite SHA-256 des 8 niveaux officiels", test_sha)
 
     print(f"\nBILAN : {total - len(echecs)}/{total} tests reussis, {len(echecs)} echec(s)")
     if echecs:
