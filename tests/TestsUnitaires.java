@@ -46,7 +46,7 @@ public class TestsUnitaires {
         lancer("Encapsulation, copie independante et invariants", TestsUnitaires::testerEncapsulationEtInvariants);
         lancer("Solveur BFS : optimalite, limites et etatsExplores", TestsUnitaires::testerSolveur);
         lancer("ChargeurNiveau, ActionsJson et FormateurJson", TestsUnitaires::testerIo);
-        System.out.println("Tests unitaires OK : " + reussis + "/9");
+        IO.println("Tests unitaires OK : " + reussis + "/9");
     }
 
     private static void testerDeplacementEtEnergie() {
@@ -268,7 +268,7 @@ public class TestsUnitaires {
     private static void lancer(String nom, TestAction test) throws Exception {
         test.executer();
         reussis++;
-        System.out.println("  [OK] " + nom);
+        IO.println("  [OK] " + nom);
     }
 
     private static void verifier(boolean condition, String message) {

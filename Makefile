@@ -1,24 +1,19 @@
-JAR := robot.jar
-LEVEL ?= levels/01_premiere_livraison.json
-JAVA ?= java
+LEVEL = levels/01_premiere_livraison.json
 
-.PHONY: all jar test run solve clean
+all:
+	mkdir -p build
+	javac -encoding UTF-8 -cp lib/gson.jar -d build src/*.java src/*/*.java
+	cd build && jar xf ../lib/gson.jar
+	jar --create --file robot.jar --main-class Main -C build .
 
-all: $(JAR)
-
-jar: $(JAR)
-
-$(JAR): $(wildcard src/*.java src/*/*.java) lib/gson.jar construire.sh
-	./construire.sh
-
-test: $(JAR)
+test: all
 	python3 tests/tester_contrat.py
 
-run: $(JAR)
-	$(JAVA) -jar $(JAR) $(LEVEL)
+run: all
+	java -jar robot.jar $(LEVEL)
 
-solve: $(JAR)
-	$(JAVA) -jar $(JAR) $(LEVEL) --solve
+solve: all
+	java -jar robot.jar $(LEVEL) --solve
 
 clean:
-	rm -rf build $(JAR)
+	rm -rf build robot.jar

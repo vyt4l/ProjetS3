@@ -1,22 +1,14 @@
 # Robot de livraison (Projet L2 – Java)
 
-Application console en **Java 21** qui simule un robot de livraison sur une grille avec gestion d'énergie, stations de recharge, clés et portes. Le programme fonctionne en mode interactif, en mode `--test` et avec un solveur optimal par recherche en largeur (`--solve`).
+Application console en **Java 25** qui simule un robot de livraison sur une grille avec gestion d'énergie, stations de recharge, clés et portes. Le programme fonctionne en mode interactif, en mode `--test` et avec un solveur optimal par recherche en largeur (`--solve`).
 
 ## Prérequis
 
-- **Java 21 ou supérieur** (le JAR est compilé avec `--release 21`).
+- **Java 25** (le programme utilise `IO.println` et `IO.print`).
 - **Gson 2.10.1** dans `lib/gson.jar` (déjà inclus dans le JAR autonome `robot.jar`, sans Maven ni Gradle).
-- `bash`, `make` (optionnel) et `python3` pour lancer les scripts de tests.
+- `make`, et `python3` pour lancer les tests.
 
 ## Compilation et création du JAR
-
-Avec le script shell :
-
-```bash
-./construire.sh
-```
-
-Ou avec le `Makefile` :
 
 ```bash
 make          # compile et génère robot.jar
@@ -24,6 +16,15 @@ make test     # lance toute la suite de tests
 make run      # lance le mode interactif (par défaut levels/01_premiere_livraison.json)
 make solve    # lance le solveur sur LEVEL (par défaut levels/01_premiere_livraison.json)
 make clean    # supprime build/ et robot.jar
+```
+
+Sans `make`, les mêmes commandes suffisent :
+
+```bash
+mkdir -p build
+javac -encoding UTF-8 -cp lib/gson.jar -d build src/*.java src/*/*.java
+cd build && jar xf ../lib/gson.jar
+jar --create --file robot.jar --main-class Main -C build .
 ```
 
 On peut choisir un autre niveau avec `LEVEL`, par exemple :
@@ -76,7 +77,7 @@ Sur un niveau impossible (`levels/07_inaccessible.json`) :
 {"statut":"aucune_solution","actions":[],"etatsExplores":1}
 ```
 
-En cas d'erreur (arguments invalides, fichier absent, JSON malformé ou action inconnue), le programme n'affiche rien sur `stdout`, écrit un message sur `stderr` et termine avec un code non nul (`2` pour la ligne de commande, `1` pour le reste).
+En cas d'erreur (arguments invalides, fichier absent, JSON malformé ou action inconnue), le programme affiche un message d'erreur sur `stdout` et termine avec un code non nul (`2` pour la ligne de commande, `1` pour le reste).
 
 ## Commandes du mode interactif
 
@@ -110,8 +111,7 @@ Cela vérifie les tests unitaires Java (`tests/TestsUnitaires.java`), les 8 nive
 
 ```text
 .
-├── construire.sh          # Compilation Java 21 et création du JAR autonome
-├── Makefile               # Raccourcis de build, test et lancement
+├── Makefile               # Compilation du JAR autonome, tests et lancement
 ├── README.md
 ├── RAPPORT.md
 ├── robot.jar              # JAR autonome exécutable

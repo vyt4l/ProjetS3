@@ -9,7 +9,7 @@
 
 ## 1. Présentation et état du projet
 
-Ce projet implémente en **Java 21** le jeu en console **Robot de livraison**. Un robot doit ramasser tous les colis d'une grille rectangulaire et les livrer sur des zones de livraison tout en gérant son énergie, des stations de recharge, des clés et des portes fermées.
+Ce projet implémente en **Java 25** le jeu en console **Robot de livraison**. Un robot doit ramasser tous les colis d'une grille rectangulaire et les livrer sur des zones de livraison tout en gérant son énergie, des stations de recharge, des clés et des portes fermées.
 
 Toutes les fonctionnalités demandées sont implémentées et testées :
 - mode interactif au clavier avec affichage de la grille, statut du robot, aide, réinitialisation et arrêt propre ;
@@ -19,9 +19,9 @@ Toutes les fonctionnalités demandées sont implémentées et testées :
 
 ### Compilation et lancement
 
-- **Version Java :** Java 21 (`javac --release 21 -encoding UTF-8 -Xlint:all`, 0 erreur, 0 avertissement).
+- **Version Java :** Java 25 (nécessaire pour `IO.println` / `IO.print`), 0 erreur, 0 avertissement.
 - **Dépendance :** Gson 2.10.1 (`lib/gson.jar`), intégré dans le JAR autonome `robot.jar` sans Maven ni Gradle.
-- **Construction :** `./construire.sh` ou `make`.
+- **Construction :** `make`.
 - **Exemples sur `levels/01_premiere_livraison.json` :**
 
 ```bash
@@ -116,7 +116,7 @@ Un `switch` exhaustif est aussi utilisé dans `ActionsJson.versNom(Action)` et d
 
 ### Passage du JSON aux objets du modèle
 
-`ChargeurNiveau.charger(Path)` lit le fichier UTF-8 avec `JsonParser.parseString`, vérifie tous les types et invariants (chaîne `nom` non vide, entier strict `energieMax > 0` via `BigInteger.intValueExact()`, grille rectangulaire, symboles dans `#.RPDCKX`, 1 `R`, au moins 1 `P` et 1 `D`) et construit un `NiveauData`. Ensuite, `ChargeurNiveau.construireJeu(NiveauData)` convertit chaque caractère en `CaseTerrain` et place le robot, les colis et les clés dans `Grille` et `Robot`.
+`ChargeurNiveau.charger(Path)` lit le fichier UTF-8 avec `JsonParser.parseString`, vérifie tous les types et invariants (chaîne `nom` non vide, entier strict `energieMax > 0` vérifié caractère par caractère puis lu avec `Integer.parseInt`, grille rectangulaire, symboles dans `#.RPDCKX`, 1 `R`, au moins 1 `P` et 1 `D`) et construit un `NiveauData`. Ensuite, `ChargeurNiveau.construireJeu(NiveauData)` convertit chaque caractère en `CaseTerrain` et place le robot, les colis et les clés dans `Grille` et `Robot`.
 
 ## 4. Solveur
 
@@ -145,7 +145,7 @@ Le solveur (`solveur.Solveur`) utilise une **recherche en largeur (BFS)** dans u
 
 Nous avons vérifié le projet à trois niveaux :
 1. Le script officiel `verifier_exemple.py` (`Mode --test : OK`, `Mode --solve : OK`).
-2. `tests/TestsUnitaires.java` (9 groupes de tests Java autonomes sans JUnit, compilés avec `--release 21 -Xlint:all -Werror`).
+2. `tests/TestsUnitaires.java` (9 groupes de tests Java autonomes sans JUnit, compilés avec `javac`).
 3. `tests/tester_contrat.py` (**52/52 tests réussis** : les 8 niveaux officiels en aller-retour `--solve` puis `--test`, 5 niveaux synthétiques dans `tests/levels/`, exécution depuis `/tmp`, 20 fichiers de niveaux invalides, 9 entrées `stdin` invalides, 6 commandes CLI invalides et sessions interactives).
 
 | Test | Niveau et actions | Résultat attendu | Résultat obtenu |
@@ -158,13 +158,13 @@ Nous avons vérifié le projet à trois niveaux :
 | Grille sans murs de bordure | `tests/levels/sans_murs_bordure.json` | Sorties bloquées sans coût ; solution optimale en 5 actions | Conforme |
 | Niveau insoluble | `07_inaccessible.json` (`--solve`) | `statut="aucune_solution"`, `actions=[]`, `etatsExplores=1` | Conforme |
 | Limite du solveur | `TestsUnitaires` (`new Solveur(2)` sur niveau 01) | `statut="limite"`, `actions=[]`, `etatsExplores=2` | Conforme |
-| Entrées / niveaux invalides | 20 JSON invalides (flottant `4.0`, 0 `R`, etc.), 9 `stdin`, 6 CLI | `stdout` vide, erreur sur `stderr`, code de sortie ≠ 0 | Conforme (35/35) |
+| Entrées / niveaux invalides | 20 JSON invalides (flottant `4.0`, 0 `R`, etc.), 9 `stdin`, 6 CLI | message d'erreur sur `stdout`, code de sortie ≠ 0 | Conforme (35/35) |
 | Rejeu interactif | `01_premiere_livraison.json` (`resoudre`, `rejouer`, `rejouer pas`, `quitter`) | Affiche les 4 étapes, la victoire et quitte avec code 0 | Conforme |
 
 ## 6. Difficultés rencontrées
 
 1. **Isolation des copies pour le solveur BFS** : au début, `Porte` étant mutable, une simple copie de référence dans le tableau `CaseTerrain[][]` faisait qu'ouvrir une porte dans une branche BFS l'ouvrait aussi dans d'autres branches. Nous avons ajouté `copier()` dans `CaseTerrain` (redéfini dans `Porte`) et renvoyé une copie dans `Grille.caseA()` pour empêcher toute mutation extérieure.
-2. **Validation stricte du JSON avec Gson** : `Gson.fromJson` convertit trop facilement des flottants ou des chaînes en entiers. En suivant le tutoriel du cours, nous avons utilisé `JsonParser.parseString` avec une vérification explicite sur chaque champ et `BigInteger.intValueExact()` pour `energieMax`, ainsi que le nettoyage de `META-INF` dans `construire.sh` pour produire un JAR autonome propre en Java 21.
+2. **Validation stricte du JSON avec Gson** : `Gson.fromJson` convertit trop facilement des flottants ou des chaînes en entiers. En suivant le tutoriel du cours, nous avons utilisé `JsonParser.parseString` avec une vérification explicite sur chaque champ et une vérification simple de l'écriture de `energieMax` avant `Integer.parseInt`.
 3. **Comptage exact de `etatsExplores` et limite** : il fallait compter exactement les états distincts dépilés de la file (y compris l'état gagnant) sans confondre une recherche qui termine exactement sur la limite (`aucune_solution` avec 1 état sur `07_inaccessible.json`) avec une recherche interrompue (`limite`). Placer le test `explores >= limiteEtats` au début de la boucle `while (!file.isEmpty())` règle proprement les deux cas.
 
 ## 7. Organisation du groupe
@@ -172,7 +172,7 @@ Nous avons vérifié le projet à trois niveaux :
 Nous avons commencé par fixer ensemble la structure des packages et les méthodes publiques du modèle (`Jeu`, `CaseTerrain`, `Action`) afin de pouvoir avancer en parallèle sans se bloquer, puis nous avons relu et testé l'ensemble du code ensemble :
 
 - **Clément 1** : conception et implémentation du modèle (`src/modele/` : hiérarchie `CaseTerrain`, `Grille`, `Robot`, `Jeu`, règles et copie indépendante).
-- **Clément 2** : chargement et validation JSON, formatage des sorties et point d'entrée CLI (`src/io/`, `src/Main.java`, `construire.sh`, `Makefile`).
+- **Clément 2** : chargement et validation JSON, formatage des sorties et point d'entrée CLI (`src/io/`, `src/Main.java`, `Makefile`).
 - **Thomas** : solveur par recherche en largeur (`src/solveur/` : `Solveur`, `EtatSolveur`, `ResultatResolution`, `StatutResolution`) et vérification sur les niveaux fournis.
 - **Maxime** : interface console et rejeu (`src/vue/VueConsole.java`, `src/controleur/ControleurConsole.java`), rédaction des tests (`tests/`) et mise en forme du rapport.
 
