@@ -18,7 +18,7 @@ public class Main {
 
     public static void main(String[] args) {
         if (!argumentsValides(args)) {
-            System.err.println("Utilisation : java -jar robot.jar <niveau.json> [--test|--solve]");
+            IO.println("Utilisation : java -jar robot.jar <niveau.json> [--test|--solve]");
             System.exit(2);
         }
         try {
@@ -32,7 +32,7 @@ public class Main {
                 executerResolution(jeu);
             }
         } catch (IOException | IllegalArgumentException e) {
-            System.err.println("Erreur : " + e.getMessage());
+            IO.println("Erreur : " + e.getMessage());
             System.exit(1);
         }
     }
@@ -56,12 +56,12 @@ public class Main {
         for (Action action : actions) {
             jeu.executer(action);
         }
-        System.out.println(FormateurJson.formaterEtat(jeu));
+        IO.println(FormateurJson.formaterEtat(jeu));
     }
 
     private static void executerResolution(Jeu jeu) {
         ResultatResolution resultat = new Solveur().resoudre(jeu);
-        System.out.println(FormateurJson.formaterResolution(
+        IO.println(FormateurJson.formaterResolution(
                 resultat.statut().valeurJson(),
                 resultat.actions(),
                 resultat.etatsExplores()));

@@ -7,7 +7,6 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import java.io.IOException;
-import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -131,18 +130,36 @@ public final class ChargeurNiveau {
         }
         JsonPrimitive valeur = element.getAsJsonPrimitive();
         String texte = valeur.toString();
-        if (!valeur.isNumber() || !texte.matches("-?(0|[1-9][0-9]*)")) {
+        if (!valeur.isNumber() || !estEntierEcrit(texte)) {
             throw new IllegalArgumentException("energieMax doit etre un entier positif.");
         }
         try {
-            int energie = new BigInteger(texte).intValueExact();
+            int energie = Integer.parseInt(texte);
             if (energie <= 0) {
                 throw new IllegalArgumentException("energieMax doit etre strictement positif.");
             }
             return energie;
-        } catch (ArithmeticException e) {
-            throw new IllegalArgumentException("energieMax depasse la plage int.", e);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("energieMax depasse la plage int.");
         }
+    }
+
+    // Vrai si le texte est un entier ecrit sans point, sans exposant et sans zero en tete
+    // (un signe '-' eventuel est accepte, la valeur sera ensuite refusee si elle est negative).
+    private static boolean estEntierEcrit(String texte) {
+        int debut = texte.startsWith("-") ? 1 : 0;
+        if (debut == texte.length()) {
+            return false;
+        }
+        if (texte.charAt(debut) == '0' && texte.length() - debut > 1) {
+            return false;
+        }
+        for (int i = debut; i < texte.length(); i++) {
+            if (texte.charAt(i) < '0' || texte.charAt(i) > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static List<String> lireGrille(JsonElement element) {

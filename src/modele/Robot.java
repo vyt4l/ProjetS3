@@ -1,7 +1,5 @@
 package modele;
 
-import java.util.Optional;
-
 public final class Robot {
 
     private Position position;
@@ -79,13 +77,8 @@ public final class Robot {
         return true;
     }
 
-    public Optional<Colis> deposer() {
-        if (colisPorte == null) {
-            return Optional.empty();
-        }
-        Colis depose = colisPorte;
+    public void deposer() {
         colisPorte = null;
-        return Optional.of(depose);
     }
 
     public void ajouterCle() {

@@ -5,7 +5,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import modele.Action;
 import modele.Deplacer;
 import modele.Deposer;
@@ -140,12 +139,12 @@ public final class ControleurConsole {
     }
 
     private void traiterAction(String cmd, String saisieBrute) {
-        Optional<Action> actionOpt = interpreterAction(cmd);
-        if (actionOpt.isEmpty()) {
+        Action action = interpreterAction(cmd);
+        if (action == null) {
             vue.afficherMessage("Commande inconnue : " + saisieBrute + " (tapez 'aide').");
             return;
         }
-        boolean ok = jeuCourant.executer(actionOpt.get());
+        boolean ok = jeuCourant.executer(action);
         if (!ok) {
             vue.afficherMessage("Action impossible.");
         }
@@ -155,19 +154,19 @@ public final class ControleurConsole {
         }
     }
 
-    private Optional<Action> interpreterAction(String cmd) {
+    private Action interpreterAction(String cmd) {
         return switch (cmd) {
-            case "z", "haut" -> Optional.of(new Deplacer(Direction.HAUT));
-            case "s", "bas" -> Optional.of(new Deplacer(Direction.BAS));
-            case "q", "gauche" -> Optional.of(new Deplacer(Direction.GAUCHE));
-            case "d", "droite" -> Optional.of(new Deplacer(Direction.DROITE));
-            case "r", "ramasser" -> Optional.of(new Ramasser());
-            case "p", "deposer", "déposer" -> Optional.of(new Deposer());
-            case "oz", "ouvrir_haut", "ouvrir haut" -> Optional.of(new Ouvrir(Direction.HAUT));
-            case "os", "ouvrir_bas", "ouvrir bas" -> Optional.of(new Ouvrir(Direction.BAS));
-            case "oq", "ouvrir_gauche", "ouvrir gauche" -> Optional.of(new Ouvrir(Direction.GAUCHE));
-            case "od", "ouvrir_droite", "ouvrir droite" -> Optional.of(new Ouvrir(Direction.DROITE));
-            default -> Optional.empty();
+            case "z", "haut" -> new Deplacer(Direction.HAUT);
+            case "s", "bas" -> new Deplacer(Direction.BAS);
+            case "q", "gauche" -> new Deplacer(Direction.GAUCHE);
+            case "d", "droite" -> new Deplacer(Direction.DROITE);
+            case "r", "ramasser" -> new Ramasser();
+            case "p", "deposer", "déposer" -> new Deposer();
+            case "oz", "ouvrir_haut", "ouvrir haut" -> new Ouvrir(Direction.HAUT);
+            case "os", "ouvrir_bas", "ouvrir bas" -> new Ouvrir(Direction.BAS);
+            case "oq", "ouvrir_gauche", "ouvrir gauche" -> new Ouvrir(Direction.GAUCHE);
+            case "od", "ouvrir_droite", "ouvrir droite" -> new Ouvrir(Direction.DROITE);
+            default -> null;
         };
     }
 

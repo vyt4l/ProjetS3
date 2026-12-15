@@ -14,9 +14,9 @@ import modele.ZoneLivraison;
 public final class VueConsole {
 
     public void afficherBienvenue(Jeu jeu) {
-        System.out.println("=== Robot de livraison : " + jeu.nomNiveau() + " ===");
-        System.out.println("Tapez 'aide' pour les commandes, 'quitter' pour sortir.");
-        System.out.println();
+        IO.println("=== Robot de livraison : " + jeu.nomNiveau() + " ===");
+        IO.println("Tapez 'aide' pour les commandes, 'quitter' pour sortir.");
+        IO.println();
         afficherEtat(jeu);
     }
 
@@ -26,58 +26,57 @@ public final class VueConsole {
             for (int c = 0; c < jeu.largeurGrille(); c++) {
                 ligne.append(symboleCase(jeu, new Position(l, c)));
             }
-            System.out.println(ligne);
+            IO.println(ligne);
         }
         Position pos = jeu.positionRobot();
-        System.out.println("Niveau : " + jeu.nomNiveau()
+        IO.println("Niveau : " + jeu.nomNiveau()
                 + " | Position : (" + pos.ligne() + ", " + pos.colonne() + ")");
-        System.out.println("Energie : " + jeu.energieRobot() + "/" + jeu.energieMaxRobot()
+        IO.println("Energie : " + jeu.energieRobot() + "/" + jeu.energieMaxRobot()
                 + " | Colis porte : " + (jeu.robotPorteColis() ? "oui" : "non")
                 + " | Colis livres : " + jeu.colisLivres() + "/" + jeu.nombreInitialColis()
                 + " | Cles : " + jeu.clesRobot());
         afficherInfoCaseCourante(jeu);
-        System.out.println("Legende : R=robot P=colis K=cle @=colis+cle D=livraison C=recharge X=porte O=ouverte #=mur .=sol");
+        IO.println("Legende : R=robot P=colis K=cle @=colis+cle D=livraison C=recharge X=porte O=ouverte #=mur .=sol");
     }
 
     public void afficherAide() {
-        System.out.println("Commandes :");
-        System.out.println("  Deplacements : z / haut, s / bas, q / gauche, d / droite");
-        System.out.println("  Objets       : r / ramasser, p / deposer");
-        System.out.println("  Portes       : oz / ouvrir haut, os / ouvrir bas, oq / ouvrir gauche, od / ouvrir droite");
-        System.out.println("  Solveur      : resoudre, rejouer, rejouer pas");
-        System.out.println("  Partie       : recommencer, aide, quitter (ou x)");
+        IO.println("Commandes :");
+        IO.println("  Deplacements : z / haut, s / bas, q / gauche, d / droite");
+        IO.println("  Objets       : r / ramasser, p / deposer");
+        IO.println("  Portes       : oz / ouvrir haut, os / ouvrir bas, oq / ouvrir gauche, od / ouvrir droite");
+        IO.println("  Solveur      : resoudre, rejouer, rejouer pas");
+        IO.println("  Partie       : recommencer, aide, quitter (ou x)");
     }
 
     public void afficherMessage(String message) {
-        System.out.println(message);
+        IO.println(message);
     }
 
     public void afficherInvite() {
-        System.out.print("> ");
-        System.out.flush();
+        IO.print("> ");
     }
 
     public void afficherResolution(String statutJson, List<String> nomsActions, int etatsExplores) {
         switch (statutJson) {
             case "solution" -> {
-                System.out.println("Solution trouvee en " + nomsActions.size()
+                IO.println("Solution trouvee en " + nomsActions.size()
                         + " action(s) (" + etatsExplores + " etat(s) explore(s)).");
-                System.out.println("Actions : " + String.join(", ", nomsActions));
+                IO.println("Actions : " + String.join(", ", nomsActions));
             }
             case "aucune_solution" ->
-                    System.out.println("Aucune solution trouvee (" + etatsExplores + " etat(s) explore(s)).");
+                    IO.println("Aucune solution trouvee (" + etatsExplores + " etat(s) explore(s)).");
             default ->
-                    System.out.println("Limite atteinte avant de conclure (" + etatsExplores + " etat(s) explore(s)).");
+                    IO.println("Limite atteinte avant de conclure (" + etatsExplores + " etat(s) explore(s)).");
         }
     }
 
     public void afficherEtapeRejeu(int numero, int total, String nomAction, Jeu jeu) {
-        System.out.println("--- Etape " + numero + "/" + total + " : " + nomAction + " ---");
+        IO.println("--- Etape " + numero + "/" + total + " : " + nomAction + " ---");
         afficherEtat(jeu);
     }
 
     public void afficherVictoire(Jeu jeu) {
-        System.out.println("Victoire ! Tous les colis ("
+        IO.println("Victoire ! Tous les colis ("
                 + jeu.colisLivres() + "/" + jeu.nombreInitialColis() + ") ont ete livres.");
     }
 
@@ -125,7 +124,7 @@ public final class VueConsole {
             info = info.isEmpty() ? "cle au sol" : info + ", cle au sol";
         }
         if (!info.isEmpty()) {
-            System.out.println("Case actuelle : " + info);
+            IO.println("Case actuelle : " + info);
         }
     }
 }
